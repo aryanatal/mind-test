@@ -1,0 +1,314 @@
+
+
+Mindmeter
+ · HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindMeter – Brain Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fff6e8; --ink:#1d1b3a; --indigo:#4f46e5; --coral:#ff6b57; --mint:#2bb673; --sun:#ffc233; --muted:#6b6788; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg) radial-gradient(rgba(29,27,58,.09) 1.2px, transparent 1.2px) 0 0/22px 22px;
+    color:var(--ink); font-family:"DM Sans","Segoe UI",system-ui,sans-serif; display:flex; justify-content:center; padding:24px 16px 48px; }
+  .wrap { width:100%; max-width:660px; display:flex; flex-direction:column; gap:18px; }
+  .logo { font-family:"Bricolage Grotesque","Segoe UI",sans-serif; font-weight:800; font-size:1.5rem; display:flex; align-items:center; gap:10px; }
+  .logo i { width:26px; height:26px; border-radius:50%; background:var(--coral); border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); }
+  .card { background:#fff; border:2px solid var(--ink); border-radius:22px; box-shadow:6px 6px 0 var(--ink); padding:28px 26px; }
+  h1,h2 { font-family:"Bricolage Grotesque","Segoe UI",sans-serif; margin:0; line-height:1.15; letter-spacing:-.02em; }
+  h1 { font-size:clamp(2rem,7vw,2.7rem); font-weight:800; } h2 { font-size:1.4rem; font-weight:600; line-height:1.35; white-space:pre-line; }
+  p { margin:0; line-height:1.55; } .muted { color:var(--muted); }
+  label { display:block; font-weight:700; margin:16px 0 6px; }
+  input[type=text], input[type=number] { width:100%; font:inherit; padding:12px 14px; border:2px solid var(--ink); border-radius:12px; background:#fff; color:var(--ink); }
+  .row { display:flex; gap:12px; } .row > div { flex:1; }
+  .check { display:flex; gap:10px; align-items:flex-start; font-weight:500; margin:16px 0 20px; font-size:.92rem; }
+  .check input { width:20px; height:20px; accent-color:var(--indigo); margin-top:2px; flex:none; }
+  .btn { font:inherit; font-weight:700; font-size:1.05rem; cursor:pointer; background:var(--indigo); color:#fff; border:2px solid var(--ink); border-radius:14px;
+    padding:13px 24px; box-shadow:4px 4px 0 var(--ink); transition:transform .12s, box-shadow .12s; }
+  .btn:hover:not(:disabled) { transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); }
+  .btn:disabled { background:#cfcde0; color:#8a87a3; border-color:#8a87a3; box-shadow:2px 2px 0 #8a87a3; cursor:not-allowed; }
+  .btn.alt { background:var(--sun); color:var(--ink); }
+  .btn:focus-visible,.opt:focus-visible,input:focus-visible { outline:3px solid var(--coral); outline-offset:3px; }
+  .err { color:#c0262d; font-weight:700; min-height:1.3em; margin-bottom:8px; }
+  .topbar { display:flex; justify-content:space-between; font-weight:700; margin-bottom:10px; }
+  .bar { height:14px; border:2px solid var(--ink); border-radius:999px; background:#fff; overflow:hidden; margin-bottom:18px; }
+  .bar i { display:block; height:100%; width:0; background:var(--coral); transition:width .35s; }
+  .tag { display:inline-block; background:var(--sun); border:2px solid var(--ink); border-radius:8px; padding:3px 10px; font-weight:700; font-size:.82rem; margin:0 8px 14px 0; }
+  .opts { display:grid; gap:12px; margin:22px 0; }
+  .opt { font:inherit; font-size:1.05rem; text-align:left; cursor:pointer; background:#fff; color:var(--ink); border:2px solid var(--ink); border-radius:14px; padding:13px 16px;
+    display:flex; gap:12px; align-items:center; box-shadow:3px 3px 0 var(--ink); }
+  .opt:hover { background:#f3f1ff; } .opt.picked { background:var(--indigo); color:#fff; }
+  .opt b { flex:none; width:28px; height:28px; border-radius:8px; border:2px solid var(--ink); display:grid; place-items:center; font-size:.85rem; background:var(--bg); color:var(--ink); }
+  .nav { display:flex; justify-content:flex-end; }
+  .center { text-align:center; } .score { font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:clamp(4.5rem,20vw,7rem); line-height:1; color:var(--indigo); }
+  .band { display:inline-block; margin-top:10px; background:var(--mint); color:#fff; border:2px solid var(--ink); border-radius:999px; padding:6px 18px; font-weight:800; box-shadow:3px 3px 0 var(--ink); }
+  .cats { display:grid; gap:12px; margin:22px 0; } .cats .l { display:flex; justify-content:space-between; font-weight:700; margin-bottom:5px; }
+  .cats .bar { margin:0; height:16px; } .cats .bar i { background:var(--indigo); }
+  canvas { width:100%; height:auto; border:2px solid var(--ink); border-radius:12px; box-shadow:4px 4px 0 var(--ink); margin:8px 0 18px; }
+  .actions { display:flex; gap:12px; flex-wrap:wrap; }
+  .note { font-size:.85rem; color:var(--muted); margin-top:18px; border-top:2px dashed #d6d2e6; padding-top:14px; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; } .stat { flex:1; min-width:110px; border:2px solid var(--ink); border-radius:12px; padding:10px 12px; background:var(--bg); }
+  .stat b { display:block; font-size:1.5rem; font-family:"Bricolage Grotesque",sans-serif; }
+  .tbl { overflow-x:auto; } table { width:100%; border-collapse:collapse; font-size:.88rem; } th,td { text-align:left; padding:8px 10px; border-bottom:1px solid #e3e0f0; white-space:nowrap; } th { background:var(--bg); }
+  .hidden { display:none; } @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo"><i></i>MindMeter</div>
+ 
+  <section class="card" id="start">
+    <h1>Test your brain. Get a certificate.</h1>
+    <p class="muted" style="margin-top:12px">Questions are chosen for your age group and get tough. 10 questions, about 10 minutes, no calculator.</p>
+    <div class="row">
+      <div><label for="name">Your name</label><input type="text" id="name" maxlength="40" placeholder="For the certificate" autocomplete="off"></div>
+      <div style="max-width:130px"><label for="age">Age</label><input type="number" id="age" min="6" max="99" placeholder="e.g. 17"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="consent"><span>Save my name, age and score in MindMeter's records. (Under 18? Ask a parent first. You can leave this unticked and still take the test.)</span></label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="startBtn">Start the test</button>
+    <p class="note">A fun, IQ-style quiz. It is not a clinical or official IQ test, and the certificate is a keepsake, not a qualification.</p>
+  </section>
+ 
+  <section class="card hidden" id="quiz">
+    <div class="topbar"><span id="counter"></span><span id="timer">0:00</span></div>
+    <div class="bar"><i id="progress"></i></div>
+    <span class="tag" id="grp"></span><span class="tag" id="cat"></span>
+    <h2 id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="nav"><button class="btn" id="nextBtn" disabled>Next</button></div>
+  </section>
+ 
+  <section class="card hidden" id="result">
+    <div class="center">
+      <p class="muted" style="font-weight:700" id="who"></p>
+      <div class="score" id="score">0</div><span class="band" id="band"></span>
+      <p style="margin-top:16px" id="summary"></p>
+    </div>
+    <div class="cats" id="cats"></div>
+    <h2 style="font-size:1.2rem">Your certificate</h2>
+    <canvas id="cert" width="1200" height="850"></canvas>
+    <div class="actions">
+      <button class="btn" id="dlBtn">Download certificate</button>
+      <button class="btn alt" id="shareBtn">Copy my result</button>
+      <button class="btn alt" id="retryBtn">Try again</button>
+    </div>
+    <p class="note">Entertainment only. Real IQ tests are given by trained psychologists.</p>
+  </section>
+ 
+  <section class="card hidden" id="admin">
+    <h2>Website data</h2>
+    <p class="muted" style="margin-top:6px" id="adminNote"></p>
+    <div class="stats" id="stats"></div>
+    <div class="tbl"><table><thead><tr><th>Date</th><th>Name</th><th>Age</th><th>Group</th><th>Score</th><th>Right</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" id="csvBtn">Download CSV</button>
+      <button class="btn alt" id="clearBtn">Clear data</button>
+      <button class="btn alt" id="backBtn">Back to test</button>
+    </div>
+  </section>
+</div>
+ 
+<script>
+// Paste your Google Apps Script web-app URL here to collect results from ALL visitors in a Google Sheet.
+const SHEET_URL = '';
+ 
+// [category, question, [correct answer first, wrong, wrong, wrong]] — options are shuffled on screen
+const G = {
+ A: { name:'Age 6–9', qs:[
+  ['Number patterns','What comes next?\n5, 10, 20, 40, ?',['80','60','70','100']],
+  ['Number patterns','What comes next?\n1, 4, 9, 16, ?',['25','20','24','36']],
+  ['Odd one out','Which one does not belong?',['Eagle','Dog','Cat','Horse']],
+  ['Reasoning','Ravi has 12 marbles. He gives half to Anu, then finds 3 more. How many does he have now?',['9','6','15','3']],
+  ['Word logic','Bird is to nest as bee is to ?',['Hive','Honey','Flower','Sting']],
+  ['Number patterns','What comes next?\n20, 18, 15, 11, ?',['6','7','5','8']],
+  ['Reasoning','All birds have wings. A penguin is a bird. So a penguin ...',['has wings','can fly','lives in a nest','is a mammal']],
+  ['Reasoning','Tom is older than Ria. Ria is older than Sam. Sam is older than Kim. Who is the youngest?',['Kim','Sam','Ria','Tom']],
+  ['Reasoning','Today is Monday. What day will it be after 10 days?',['Thursday','Wednesday','Friday','Tuesday']],
+  ['Shapes','A square has both diagonals drawn inside it. How many triangles can you count in total?',['8','4','6','10']]]},
+ B: { name:'Age 10–13', qs:[
+  ['Number patterns','What comes next?\n2, 5, 11, 23, ?',['47','46','45','35']],
+  ['Number patterns','What comes next?\n1, 2, 6, 24, 120, ?',['720','240','600','360']],
+  ['Reasoning','A is the brother of B. B is the father of C. What is A to C?',['Uncle','Father','Cousin','Grandfather']],
+  ['Odd one out','Which number does not belong?\n16, 25, 36, 48',['48','16','25','36']],
+  ['Word logic','Pen is to writer as scalpel is to ?',['Surgeon','Hospital','Knife','Patient']],
+  ['Reasoning','3 cats catch 3 mice in 3 minutes. How many cats are needed to catch 100 mice in 100 minutes?',['3','100','33','1']],
+  ['Reasoning','A 100 m long train passes a pole in 10 seconds. What is its speed?',['10 m/s','100 m/s','5 m/s','20 m/s']],
+  ['Letter patterns','What comes next?\nZ, X, V, T, ?',['R','S','Q','P']],
+  ['Reasoning','Two siblings\' ages add up to 20 and one is 4 years older than the other. How old is the elder?',['12','10','14','16']],
+  ['Shapes','How many squares of all sizes are there in a 3×3 grid of small squares?',['14','9','13','16']]]},
+ C: { name:'Age 14–17', qs:[
+  ['Number patterns','What comes next?\n7, 10, 16, 28, 52, ?',['100','76','104','96']],
+  ['Number patterns','What comes next?\n2, 3, 5, 9, 17, ?',['33','25','31','29']],
+  ['Logic','No pilots are afraid of heights. Some astronauts are afraid of heights. Which must be true?',['Some astronauts are not pilots','All astronauts are pilots','No astronaut is a pilot','Some pilots are astronauts']],
+  ['Reasoning','A bat and a ball cost ₹110 together. The bat costs ₹100 more than the ball. How much is the ball?',['₹5','₹10','₹15','₹1']],
+  ['Probability','Two fair coins are tossed. What is the probability of at least one head?',['3/4','1/2','1/4','2/3']],
+  ['Word logic','Thermometer is to temperature as barometer is to ?',['Pressure','Weather','Wind','Height']],
+  ['Odd one out','Which number does not belong?\n2, 3, 5, 9, 11',['9','2','3','11']],
+  ['Reasoning','Today is Wednesday. What day was it 100 days ago?',['Monday','Tuesday','Sunday','Friday']],
+  ['Reasoning','6 workers build a wall in 12 days. How many days will 9 workers take?',['8','6','18','10']],
+  ['Letter patterns','What comes next?\nAZ, BY, CX, ?',['DW','DV','EW','CW']]]},
+ D: { name:'Age 18+', qs:[
+  ['Number patterns','What comes next?\n2, 12, 36, 80, 150, ?',['252','216','240','264']],
+  ['Number patterns','What comes next?\n1, 2, 4, 7, 12, 20, ?',['33','30','32','28']],
+  ['Logic','All A are B. No B are C. Which must be true?',['No A are C','Some A are C','All C are A','Some C are A']],
+  ['Reasoning','A lily patch doubles in size every day and covers the whole lake on day 48. On which day did it cover half the lake?',['Day 47','Day 24','Day 46','Day 40']],
+  ['Reasoning','In a group of 100 people, 60 like tea, 50 like coffee and 20 like neither. How many like both?',['30','10','20','40']],
+  ['Probability','Two fair dice are rolled. What is the probability that the sum is 7?',['1/6','1/9','1/12','7/36']],
+  ['Riddle','Mary\'s father has five daughters: Nana, Nene, Nini, Nono and ... ?',['Mary','Nunu','Nina','Nani']],
+  ['Letter patterns','What comes next?\nJ, F, M, A, M, J, ?',['J','A','S','O']],
+  ['Reasoning','A car drives 60 km at 30 km/h and returns the same 60 km at 60 km/h. What is its average speed for the whole trip?',['40 km/h','45 km/h','50 km/h','42 km/h']],
+  ['Shapes','A cube painted red on all faces is cut into 27 equal small cubes. How many small cubes have exactly two red faces?',['12','8','6','24']]]}
+};
+ 
+const $ = id => document.getElementById(id);
+const S = ['start','quiz','result','admin'];
+const show = n => { S.forEach(s => $(s).classList.toggle('hidden', s !== n)); scrollTo(0,0); };
+const fmt = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+ 
+let qs=[], idx=0, picked=null, res=[], t0=0, timer=null, player={}, last=null;
+ 
+function begin() {
+  const name = $('name').value.trim(), age = parseInt($('age').value, 10);
+  if (!(age >= 6 && age <= 99)) { $('err').textContent = 'Please enter an age between 6 and 99.'; return; }
+  $('err').textContent = '';
+  const key = age <= 9 ? 'A' : age <= 13 ? 'B' : age <= 17 ? 'C' : 'D';
+  player = { name, age, key, consent: $('consent').checked };
+  qs = shuffle(G[key].qs).map(([cat,q,o]) => ({ cat, q, opts: shuffle(o.map((t,i) => ({ t, ok: i === 0 }))) }));
+  idx = 0; res = []; t0 = Date.now(); clearInterval(timer);
+  timer = setInterval(() => $('timer').textContent = fmt(Math.floor((Date.now()-t0)/1000)), 500);
+  $('grp').textContent = G[key].name;
+  show('quiz'); ask();
+}
+ 
+function ask() {
+  const q = qs[idx]; picked = null;
+  $('counter').textContent = 'Question ' + (idx+1) + ' of ' + qs.length;
+  $('progress').style.width = (idx/qs.length*100) + '%';
+  $('cat').textContent = q.cat; $('qtext').textContent = q.q;
+  $('nextBtn').disabled = true; $('nextBtn').textContent = idx === qs.length-1 ? 'See my score' : 'Next';
+  const box = $('opts'); box.innerHTML = '';
+  q.opts.forEach((o,i) => {
+    const b = document.createElement('button'); b.className = 'opt';
+    const k = document.createElement('b'); k.textContent = 'ABCD'[i];
+    const s = document.createElement('span'); s.textContent = o.t;
+    b.append(k, s);
+    b.onclick = () => { picked = i; [...box.children].forEach((c,j) => c.classList.toggle('picked', j===i)); $('nextBtn').disabled = false; };
+    box.appendChild(b);
+  });
+}
+ 
+function next() {
+  if (picked === null) return;
+  res.push({ cat: qs[idx].cat, ok: qs[idx].opts[picked].ok });
+  if (++idx < qs.length) ask(); else finish();
+}
+ 
+function bandOf(iq) {
+  return iq >= 125 ? ['Brilliant','Outstanding! You cracked nearly everything, even the tricky ones.']
+       : iq >= 110 ? ['Sharp Thinker','Strong result. You spot patterns and logic faster than most.']
+       : iq >= 95  ? ['Solid Average','A balanced result. A little practice on your weakest area can lift it.']
+       : iq >= 85  ? ['Warming Up','A decent start. Puzzles get easier with practice, so try again soon.']
+       : ['Keep Practicing','These puzzles are tough at first. Take your time and try again.'];
+}
+ 
+function finish() {
+  clearInterval(timer);
+  const secs = Math.floor((Date.now()-t0)/1000), right = res.filter(r => r.ok).length;
+  const iq = Math.round(70 + right/res.length*60), [label, text] = bandOf(iq);
+  last = { id: 'MM-' + Date.now().toString(36).toUpperCase(), date: new Date().toISOString(), name: player.name, age: player.age,
+           group: G[player.key].name, score: iq, band: label, right, total: res.length, secs };
+  $('who').textContent = (player.name || 'Your') + (player.name ? '\'s' : '') + ' estimated score · ' + last.group;
+  $('band').textContent = label;
+  $('summary').textContent = 'You got ' + right + ' of ' + res.length + ' right in ' + fmt(secs) + '. ' + text;
+  const cats = {}; res.forEach(r => { const c = cats[r.cat] = cats[r.cat] || {ok:0,n:0}; c.n++; if (r.ok) c.ok++; });
+  const box = $('cats'); box.innerHTML = '';
+  Object.entries(cats).forEach(([n,c]) => {
+    const row = document.createElement('div'), l = document.createElement('div'), bar = document.createElement('div'), f = document.createElement('i');
+    l.className = 'l'; bar.className = 'bar';
+    const a = document.createElement('span'), b = document.createElement('span'); a.textContent = n; b.textContent = c.ok + '/' + c.n;
+    l.append(a,b); bar.appendChild(f); row.append(l,bar); box.appendChild(row);
+    requestAnimationFrame(() => f.style.width = (c.ok/c.n*100) + '%');
+  });
+  show('result'); count(iq); drawCert(last); save(last);
+  window.shareText = 'I scored ' + iq + ' (' + label + ') on the MindMeter brain challenge, ' + last.group + ': ' + right + '/' + res.length + ' right. Can you beat me?';
+}
+ 
+function count(t) {
+  const el = $('score');
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = t; return; }
+  const s = performance.now();
+  (function tick(n) { const p = Math.min((n-s)/1100, 1); el.textContent = Math.round(t*(1-Math.pow(1-p,3))); if (p < 1) requestAnimationFrame(tick); })(s);
+}
+ 
+/* ---------- Certificate ---------- */
+function drawCert(r) {
+  const c = $('cert'), x = c.getContext('2d'), W = 1200, H = 850;
+  const mid = (t, y, font, color) => { x.font = font; x.fillStyle = color; x.textAlign = 'center'; x.fillText(t, W/2, y); };
+  x.fillStyle = '#fff6e8'; x.fillRect(0,0,W,H);
+  x.strokeStyle = '#1d1b3a'; x.lineWidth = 8; x.strokeRect(30,30,W-60,H-60);
+  x.strokeStyle = '#ff6b57'; x.lineWidth = 3; x.strokeRect(50,50,W-100,H-100);
+  mid('MINDMETER BRAIN CHALLENGE', 140, 'bold 26px Arial, sans-serif', '#ff6b57');
+  mid('Certificate of Achievement', 215, 'bold 64px Georgia, serif', '#1d1b3a');
+  mid('This certificate is proudly awarded to', 290, 'italic 26px Georgia, serif', '#6b6788');
+  let size = 78; const nm = r.name || 'Brain Champion';
+  do { x.font = 'bold ' + size + 'px Georgia, serif'; size -= 4; } while (x.measureText(nm).width > 900 && size > 24);
+  mid(nm, 385, x.font, '#4f46e5');
+  x.strokeStyle = '#1d1b3a'; x.lineWidth = 2; x.beginPath(); x.moveTo(250,410); x.lineTo(950,410); x.stroke();
+  mid('for completing the ' + r.group + ' challenge with an estimated score of', 470, '26px Georgia, serif', '#1d1b3a');
+  mid(String(r.score), 590, 'bold 120px Georgia, serif', '#4f46e5');
+  mid(r.band.toUpperCase() + '  ·  ' + r.right + '/' + r.total + ' correct  ·  ' + fmt(r.secs), 650, 'bold 28px Arial, sans-serif', '#2bb673');
+  x.fillStyle = '#ffc233'; x.beginPath(); x.arc(1010,640,70,0,Math.PI*2); x.fill(); x.strokeStyle = '#1d1b3a'; x.lineWidth = 4; x.stroke();
+  mid('MM', 652, 'bold 44px Georgia, serif', '#1d1b3a');
+  x.textAlign = 'left'; x.font = '22px Arial, sans-serif'; x.fillStyle = '#1d1b3a';
+  x.fillText('Date: ' + new Date(r.date).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}), 110, 740);
+  x.fillText('Certificate ID: ' + r.id, 110, 775);
+  mid('Entertainment quiz. Not a clinical or official IQ assessment.', 808, '18px Arial, sans-serif', '#6b6788');
+}
+ 
+/* ---------- Data ---------- */
+function save(r) {
+  if (!player.consent) return;
+  try { const a = JSON.parse(localStorage.getItem('mm_results') || '[]'); a.push(r); localStorage.setItem('mm_results', JSON.stringify(a)); } catch (e) {}
+  if (SHEET_URL) fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(r) }).catch(() => {});
+}
+const load = () => { try { return JSON.parse(localStorage.getItem('mm_results') || '[]'); } catch (e) { return []; } };
+ 
+function showAdmin() {
+  const a = load(), avg = a.length ? Math.round(a.reduce((s,r) => s + r.score, 0)/a.length) : 0;
+  $('adminNote').textContent = SHEET_URL ? 'Showing results saved in this browser. Results from all visitors go to your Google Sheet.'
+    : 'Showing results saved in this browser only. To collect results from all visitors, set SHEET_URL in the code.';
+  const st = $('stats'); st.innerHTML = '';
+  [['Total tests', a.length], ['Average score', avg || '–'], ['Best score', a.length ? Math.max(...a.map(r => r.score)) : '–']].forEach(([l,v]) => {
+    const d = document.createElement('div'); d.className = 'stat'; const b = document.createElement('b'); b.textContent = v; d.append(b, l); st.appendChild(d); });
+  const tb = $('rows'); tb.innerHTML = '';
+  a.slice().reverse().forEach(r => { const tr = document.createElement('tr');
+    [new Date(r.date).toLocaleString(), r.name || '–', r.age, r.group, r.score, r.right + '/' + r.total, fmt(r.secs)].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    tb.appendChild(tr); });
+  show('admin');
+}
+ 
+function csv() {
+  const a = load(), cols = ['id','date','name','age','group','score','band','right','total','secs'];
+  const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+  const t = [cols.join(',')].concat(a.map(r => cols.map(c => q(r[c])).join(','))).join('\n');
+  const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([t], {type:'text/csv'})); l.download = 'mindmeter-data.csv'; l.click();
+}
+ 
+$('startBtn').onclick = begin;
+$('nextBtn').onclick = next;
+$('retryBtn').onclick = () => show('start');
+$('dlBtn').onclick = () => { const l = document.createElement('a'); l.href = $('cert').toDataURL('image/png'); l.download = 'MindMeter-Certificate.png'; l.click(); };
+$('shareBtn').onclick = async () => { const b = $('shareBtn'); try { await navigator.clipboard.writeText(window.shareText); b.textContent = 'Copied!'; } catch (e) { b.textContent = 'Copy not allowed'; } setTimeout(() => b.textContent = 'Copy my result', 1800); };
+$('csvBtn').onclick = csv;
+$('clearBtn').onclick = () => { if (confirm('Delete all saved results in this browser?')) { localStorage.removeItem('mm_results'); showAdmin(); } };
+$('backBtn').onclick = () => { location.hash = ''; show('start'); };
+function route() { if (location.hash === '#admin') showAdmin(); }
+addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
